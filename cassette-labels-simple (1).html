@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cassette Label Maker — Simple</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Montserrat:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Oswald:wght@200;300;400;500;600;700&family=Raleway:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Nunito:ital,wght@0,200;0,300;0,400;0,700;0,900;1,200;1,300;1,400;1,700;1,900&family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,500;1,700;1,900&family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700;1,900&family=Roboto+Slab:wght@100;300;400;500;700;900&family=Lora:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Bebas+Neue&family=Anton&family=Abril+Fatface&family=Lobster&family=Pacifico&family=Dancing+Script:wght@400;700&family=Great+Vibes&family=Satisfy&family=Caveat:wght@400;700&family=Permanent+Marker&family=Shadows+Into+Light&family=Indie+Flower&family=Special+Elite&family=VT323&family=Press+Start+2P&family=Courgette&family=Righteous&family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ===================================================================
+     MODEL DEFS
+     =================================================================== */
+  body[data-model="A"] {
+    --label-w: 3.500in; --label-h: 1.660in;
+    --cols: 2;
+    --sheet-pad-x: 0.500in; --sheet-pad-y: 0.527in;
+    --col-gap: 0.613in; --row-gap: 0in;
+    --chamfer: 0.13in;
+    --oval-cx: 49.9%; --oval-cy: 56.6%;
+    --oval-w: 68.6%; --oval-h: 39.4%;
+    --band-top-bottom: 36.9%;
+    --band-bot-top: 76.3%;
+    --safety-margin: 0.03in;
+  }
+  body[data-model="B"] {
+    --label-w: 3.547in; --label-h: 1.613in;
+    --cols: 2;
+    --sheet-pad-x: 0.640in; --sheet-pad-y: 0.340in;
+    --col-gap: 0.120in; --row-gap: 0.127in;
+    --chamfer: 0in;
+    --hub1-cx: 26.7%; --hub2-cx: 73.2%;
+    --hub-cy: 57.4%; --hub-r: 8.6%;
+    --band-top-bottom: 38.5%;
+    --band-bot-top: 76.3%;
+    --safety-margin: 0.03in;
+  }
+  :root { --sheet-w: 8.5in; --sheet-h: 11in; }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0; background: #f2f4f7; color: #222;
+  }
+  .app { max-width: 1400px; margin: 0 auto; padding: 16px; }
+  h1 { margin: 0 0 14px; font-size: 22px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  h3 { font-size: 12px; margin: 0 0 6px; color: #555; font-weight: 600;
+       text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .panel {
+    background: white; padding: 14px; border-radius: 8px;
+    margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .row { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+  .row > input { flex: 1; min-width: 140px; }
+
+  input, textarea, select {
+    font: inherit; padding: 6px 8px; border: 1px solid #ccc;
+    border-radius: 4px; width: 100%; background: white;
+  }
+  textarea { resize: vertical; min-height: 60px; font-family: inherit; }
+  input[type="number"] { max-width: 80px; }
+
+  button {
+    font: inherit; padding: 6px 12px; border: 1px solid #444;
+    background: #222; color: white; border-radius: 4px; cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { background: #000; }
+  button.secondary { background: white; color: #222; }
+  button.danger { background: #b33; border-color: #b33; }
+  button.danger:hover { background: #911; }
+  button.tiny { padding: 2px 8px; font-size: 11px; }
+
+  label.field { display: block; font-size: 13px; color: #555; margin-bottom: 10px; }
+  label.field > span.lbl { display: block; margin-bottom: 4px; font-weight: 500; }
+
+  /* Section controls: header row (pill + font picker + toggles)
+                      and sliders row underneath */
+  .section-controls {
+    background: #f5f6f9; padding: 6px 8px; border-radius: 4px;
+    margin-bottom: 5px; font-size: 11px;
+  }
+  .section-header {
+    display: flex; gap: 5px; flex-wrap: wrap; align-items: center;
+    margin-bottom: 4px;
+  }
+  .section-sliders {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  }
+  .slider-row {
+    display: flex; align-items: center; gap: 4px; flex: 1; min-width: 130px;
+  }
+  .slider-row label {
+    color: #666; font-size: 10px; white-space: nowrap;
+  }
+  .slider-row input[type="range"] {
+    flex: 1; min-width: 60px; padding: 0; margin: 0;
+  }
+  .slider-row .val {
+    font-variant-numeric: tabular-nums;
+    color: #333; font-size: 11px; font-weight: 600;
+    min-width: 30px; text-align: right;
+  }
+  .section-controls .lbl-pill {
+    background: #333; color: white; padding: 3px 8px;
+    border-radius: 10px; font-weight: 600;
+  }
+  .sbtn {
+    padding: 3px 7px; font-size: 11px; min-width: 22px;
+    background: white; color: #333; border: 1px solid #bbb;
+    border-radius: 3px; cursor: pointer;
+  }
+  .sbtn.active { background: #222; color: white; border-color: #222; }
+  .sbtn:hover:not(.active) { background: #eee; }
+
+  /* Custom font picker */
+  .font-picker {
+    position: relative; display: inline-block; min-width: 170px;
+  }
+  .font-picker-btn {
+    width: 100%; text-align: left;
+    background: white; color: #333; border: 1px solid #bbb;
+    border-radius: 3px; padding: 4px 22px 4px 8px; font-size: 12px;
+    cursor: pointer; position: relative;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .font-picker-btn::after {
+    content: '▾'; position: absolute; right: 6px; top: 50%;
+    transform: translateY(-50%); font-size: 10px; color: #888;
+  }
+  .font-picker-menu {
+    display: none; position: absolute; top: 100%; left: 0;
+    margin-top: 2px; min-width: 220px; max-height: 280px; overflow-y: auto;
+    background: white; border: 1px solid #bbb; border-radius: 4px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15); z-index: 100; padding: 4px 0;
+  }
+  .font-picker.open .font-picker-menu { display: block; }
+  .font-picker-item {
+    padding: 6px 10px; cursor: pointer; font-size: 14px;
+    line-height: 1.2; white-space: nowrap;
+  }
+  .font-picker-item:hover { background: #f0f3ff; }
+  .font-picker-item.selected { background: #e6ecff; }
+
+  .seg { display: flex; gap: 5px; flex-wrap: wrap; }
+  .seg button {
+    flex: 1; background: white; color: #222; border: 1px solid #ccc;
+    padding: 8px 10px; text-align: left;
+  }
+  .seg button.active { background: #222; color: white; border-color: #222; }
+  .seg button small { font-weight: normal; opacity: 0.75; display: block; font-size: 11px; margin-top: 2px; }
+
+  .actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+  .image-row { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+  .image-preview {
+    width: 70px; height: 45px; border: 1px solid #ccc; background: #fafafa;
+    display: flex; align-items: center; justify-content: center;
+    color: #aaa; font-size: 10px; overflow: hidden;
+    border-radius: 4px; flex-shrink: 0;
+  }
+  .image-preview img { max-width: 100%; max-height: 100%; }
+  .image-controls { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 180px; }
+
+  .toggle-row { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; color: #555; }
+  .toggle-row input { width: auto; }
+
+  .queue-list {
+    display: grid; grid-template-columns: 1fr; gap: 6px;
+    max-height: 200px; overflow-y: auto;
+  }
+  .queue-item {
+    border: 1px solid #ddd; border-radius: 4px; padding: 6px 8px;
+    font-size: 12px; background: #fafafa;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .queue-item .info { flex: 1; overflow: hidden; }
+  .queue-item .info strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .queue-item .info em { color: #777; font-style: normal; font-size: 11px; }
+  .queue-item .tag { font-size: 10px; background: #eee; padding: 1px 5px; border-radius: 3px; color: #555; }
+
+  .main-row {
+    display: grid;
+    grid-template-columns: 420px minmax(0, 1fr);
+    gap: 16px; align-items: start;
+  }
+  @media (max-width: 950px) { .main-row { grid-template-columns: 1fr; } }
+  .right-col { position: sticky; top: 10px; }
+
+  .preview-big-wrap {
+    background: linear-gradient(#e6e9ed, #d4d9df);
+    padding: 30px 20px;
+    border-radius: 8px;
+    text-align: center;
+    overflow: auto;
+  }
+  .preview-stage {
+    display: inline-block;
+    transform-origin: top center;
+    transition: transform 0.15s;
+  }
+  .preview-scale-1 { transform: scale(1); margin-bottom: 0; }
+  .preview-scale-2 { transform: scale(2); margin-bottom: calc(var(--label-h) * 1); }
+  .scale-controls {
+    display: flex; justify-content: center; gap: 6px;
+    margin-top: 8px; font-size: 11px; color: #555;
+  }
+
+  .sheet-wrap { background: #ddd; padding: 16px; border-radius: 8px; overflow: auto; }
+  .sheet {
+    width: var(--sheet-w); height: var(--sheet-h);
+    background: white; margin: 0 auto;
+    padding: var(--sheet-pad-y) var(--sheet-pad-x);
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--label-w));
+    grid-auto-rows: var(--label-h);
+    column-gap: var(--col-gap); row-gap: var(--row-gap);
+    justify-content: center; align-content: start;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  /* ===================================================================
+     LABEL
+     =================================================================== */
+  .label {
+    position: relative;
+    width: var(--label-w); height: var(--label-h);
+    overflow: hidden;
+    background: white; color: #000;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    outline: 0.25mm dashed #bbb;
+  }
+  body[data-model="A"] .label {
+    clip-path: polygon(
+      var(--chamfer) 0%,
+      calc(100% - var(--chamfer)) 0%,
+      100% var(--chamfer),
+      100% calc(100% - var(--chamfer)),
+      calc(100% - var(--chamfer)) 100%,
+      var(--chamfer) 100%,
+      0% calc(100% - var(--chamfer)),
+      0% var(--chamfer)
+    );
+  }
+
+  .label .bg { position: absolute; inset: 0; z-index: 0; }
+  .label .bg.center {
+    background-repeat: no-repeat; background-position: center; background-size: contain;
+  }
+  .label .bg.expand {
+    background-repeat: no-repeat; background-position: center; background-size: cover;
+  }
+  .label .bg.mosaic { background-repeat: repeat; background-position: top left; }
+
+  .label .band {
+    position: absolute;
+    left: 0.18in; right: 0.18in;
+    display: flex; flex-direction: column; justify-content: center;
+    text-align: center; overflow: hidden;
+    z-index: 3;
+  }
+  .label .band.top {
+    top: var(--safety-margin);
+    height: calc(var(--band-top-bottom) - var(--safety-margin));
+  }
+  .label .band.bottom {
+    top: calc(var(--band-bot-top) + var(--safety-margin));
+    height: calc(100% - var(--band-bot-top) - var(--safety-margin) * 2);
+  }
+  .label .fit-wrap { transform-origin: center center; width: 100%; }
+
+  .label .artist {
+    line-height: 1.1; margin-bottom: 0.02in;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .label .title {
+    line-height: 1.1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .label .info { line-height: 1.2; white-space: pre-wrap; word-break: break-word; }
+
+  /* Side letter — freely positioned via x/y% */
+  .label .side-letter {
+    position: absolute;
+    z-index: 4;
+    display: flex; flex-direction: column; align-items: center;
+    line-height: 1;
+    transform: translate(-50%, -50%);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .label .side-letter .word {
+    font-size: 0.3em;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    margin-bottom: 0.05em;
+  }
+  .label .side-letter .big {
+    font-weight: 900;
+    line-height: 0.9;
+  }
+  .label.interactive .side-letter {
+    cursor: move;
+    outline: 1px dashed transparent;
+    padding: 2px;
+  }
+  .label.interactive .side-letter:hover,
+  .label.interactive .side-letter.selected {
+    outline: 1px dashed rgba(0,120,255,0.9);
+  }
+
+  /* Draggable */
+  .label .drag-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+  .label .drag-item {
+    position: absolute; pointer-events: auto; user-select: none;
+  }
+  .label .drag-item img {
+    width: 100%; height: 100%; display: block; pointer-events: none;
+  }
+  .label.interactive .drag-item {
+    cursor: move; outline: 1px dashed transparent;
+  }
+  .label.interactive .drag-item:hover,
+  .label.interactive .drag-item.selected {
+    outline: 1px dashed rgba(0,120,255,0.9);
+  }
+  .label.interactive .drag-item .handle {
+    position: absolute; width: 10px; height: 10px;
+    background: #fff; border: 1.5px solid #0078ff;
+    border-radius: 50%; right: -6px; bottom: -6px; cursor: nwse-resize;
+  }
+  .label.interactive .drag-item .del {
+    position: absolute; width: 16px; height: 16px;
+    background: #b33; color: white; border-radius: 50%;
+    top: -8px; right: -8px; font-size: 11px; line-height: 14px;
+    text-align: center; cursor: pointer; border: 1.5px solid white;
+  }
+
+  .label .cutouts { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+  body[data-model="A"] .label .cutout-oval {
+    position: absolute;
+    left: calc(var(--oval-cx) - var(--oval-w) / 2);
+    top: calc(var(--oval-cy) - var(--oval-h) / 2);
+    width: var(--oval-w); height: var(--oval-h);
+    border-radius: 9999px; background: white;
+    border: 1.2pt dashed #c00; box-sizing: border-box;
+  }
+  body[data-model="B"] .label .cutout-hub {
+    position: absolute;
+    width: calc(var(--hub-r) * 2); aspect-ratio: 1 / 1;
+    border-radius: 50%; background: white;
+    border: 1.2pt dashed #c00; box-sizing: border-box;
+    top: var(--hub-cy); transform: translate(-50%, -50%);
+  }
+  body[data-model="B"] .label .cutout-hub.h1 { left: var(--hub1-cx); }
+  body[data-model="B"] .label .cutout-hub.h2 { left: var(--hub2-cx); }
+  .label.no-guides .cutout-oval, .label.no-guides .cutout-hub { border: none; }
+
+  .label.has-bg .artist, .label.has-bg .title, .label.has-bg .info,
+  .label.has-bg .side-letter {
+    text-shadow: 0 0 1px rgba(255,255,255,0.85);
+  }
+  .label.has-bg.light-text .artist,
+  .label.has-bg.light-text .title,
+  .label.has-bg.light-text .info,
+  .label.has-bg.light-text .side-letter {
+    color: white; text-shadow: 0 0 2px rgba(0,0,0,0.85);
+  }
+
+  .format-info {
+    font-size: 12px; color: #666; padding: 6px 10px;
+    background: #f7f7f9; border-radius: 4px; margin-top: 6px;
+  }
+
+  .selected-sticker-ctrls {
+    background: #fffae6; border: 1px solid #e0d696;
+    padding: 6px 8px; border-radius: 4px; margin-top: 6px;
+    font-size: 11px; display: none;
+  }
+  .selected-sticker-ctrls.active { display: block; }
+  .selected-sticker-ctrls label { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
+
+  .status { font-size: 12px; color: #666; margin-top: 6px; }
+  .status.error { color: #c33; }
+
+  @page { size: letter; margin: 0; }
+  @media print {
+    body { background: white; }
+    .app > *:not(.sheet-wrap) { display: none !important; }
+    .sheet-wrap { background: white; padding: 0; }
+    .sheet { box-shadow: none; margin: 0; page-break-after: always; }
+
+    /* Keep cut guides visible at print by default, so you know where to cut.
+       Thin solid lines — visible enough to trace with scissors/blade. */
+    .label {
+      outline: 0.4pt solid #888 !important;
+    }
+    .label .cutout-oval,
+    .label .cutout-hub {
+      border: 0.4pt solid #c00 !important;  /* red cut line */
+    }
+
+    /* If user turns guides off, honor that at print too */
+    .label.no-guides {
+      outline: none !important;
+    }
+    .label.no-guides .cutout-oval,
+    .label.no-guides .cutout-hub {
+      border: none !important;
+    }
+
+    /* Hide interactive UI artifacts */
+    .label.interactive .drag-item,
+    .label.interactive .side-letter { outline: none !important; }
+    .label.interactive .drag-item .handle,
+    .label.interactive .drag-item .del { display: none !important; }
+  }
+</style>
+</head>
+<body data-model="A">
+
+<div class="app">
+  <h1>🎧 Cassette Label Maker — Simple</h1>
+
+  <div class="main-row">
+
+    <!-- LEFT -->
+    <div class="left-col">
+
+      <div class="panel">
+        <h2>Model</h2>
+        <div class="seg" id="modelSeg">
+          <button type="button" data-model="A" class="active">
+            Model A — CASS-LABEL
+            <small>3.500 × 1.660" · chamfered corners · oval cutout · 12/sheet</small>
+          </button>
+          <button type="button" data-model="B">
+            Model B — Faceless
+            <small>3.547 × 1.613" · plain rectangle · 2 hub-hole cutouts · 12/sheet</small>
+          </button>
+        </div>
+        <div class="format-info" id="modelInfo"></div>
+        <div style="margin-top:8px">
+          <label class="toggle-row">
+            <input type="checkbox" id="showGuides" checked>
+            Show cutout outlines (cut guides appear at print too)
+          </label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Fetch from Discogs <span style="color:#999;font-weight:normal;font-size:12px">(optional)</span></h2>
+        <div class="row">
+          <input id="discogsInput" type="text" placeholder="Discogs release URL or ID" />
+          <button id="fetchBtn">Fetch</button>
+        </div>
+        <div class="row">
+          <input id="tokenInput" type="text" placeholder="Optional: Discogs personal token" />
+          <button class="secondary" id="saveTokenBtn">Save</button>
+        </div>
+        <div id="status" class="status"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Label content</h2>
+
+        <!-- ARTIST -->
+        <div class="field">
+          <div class="section-controls" data-target="artist">
+            <div class="section-header">
+              <span class="lbl-pill">Artist</span>
+              <div class="font-picker" data-target="artist"></div>
+              <button class="sbtn" data-prop="italic"><i>I</i></button>
+              <button class="sbtn" data-prop="uppercase">AA</button>
+            </div>
+            <div class="section-sliders">
+              <div class="slider-row">
+                <label>Size</label>
+                <input type="range" class="size-slider" min="4" max="24" step="0.5">
+                <span class="val size-val"></span><span class="val" style="min-width:10px">pt</span>
+              </div>
+              <div class="slider-row">
+                <label>Weight</label>
+                <input type="range" class="weight-slider" min="100" max="900" step="100">
+                <span class="val weight-val"></span>
+              </div>
+            </div>
+          </div>
+          <input id="f_artist" placeholder="e.g. Marcos Witt" />
+        </div>
+
+        <!-- ALBUM -->
+        <div class="field">
+          <div class="section-controls" data-target="album">
+            <div class="section-header">
+              <span class="lbl-pill">Album</span>
+              <div class="font-picker" data-target="album"></div>
+              <button class="sbtn" data-prop="italic"><i>I</i></button>
+              <button class="sbtn" data-prop="uppercase">AA</button>
+            </div>
+            <div class="section-sliders">
+              <div class="slider-row">
+                <label>Size</label>
+                <input type="range" class="size-slider" min="4" max="24" step="0.5">
+                <span class="val size-val"></span><span class="val" style="min-width:10px">pt</span>
+              </div>
+              <div class="slider-row">
+                <label>Weight</label>
+                <input type="range" class="weight-slider" min="100" max="900" step="100">
+                <span class="val weight-val"></span>
+              </div>
+            </div>
+          </div>
+          <input id="f_album" placeholder="e.g. Proyecto AA" />
+        </div>
+
+        <!-- INFO -->
+        <div class="field">
+          <div class="section-controls" data-target="info">
+            <div class="section-header">
+              <span class="lbl-pill">Info</span>
+              <div class="font-picker" data-target="info"></div>
+              <button class="sbtn" data-prop="italic"><i>I</i></button>
+            </div>
+            <div class="section-sliders">
+              <div class="slider-row">
+                <label>Size</label>
+                <input type="range" class="size-slider" min="3" max="14" step="0.5">
+                <span class="val size-val"></span><span class="val" style="min-width:10px">pt</span>
+              </div>
+              <div class="slider-row">
+                <label>Weight</label>
+                <input type="range" class="weight-slider" min="100" max="900" step="100">
+                <span class="val weight-val"></span>
+              </div>
+            </div>
+          </div>
+          <textarea id="f_info" rows="3"
+            placeholder="e.g. 2024 · Dolby B NR"></textarea>
+        </div>
+
+        <!-- SIDE -->
+        <div class="field">
+          <h3>Side A / B</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+            <div class="seg" style="flex:0 0 auto">
+              <button type="button" class="sbtn sidebtn active" data-side="">none</button>
+              <button type="button" class="sbtn sidebtn" data-side="A">A</button>
+              <button type="button" class="sbtn sidebtn" data-side="B">B</button>
+            </div>
+          </div>
+          <div id="sideExtras" style="display:none">
+            <p style="font-size:11px;color:#777;margin:0 0 6px">
+              Drag the "SIDE X" block in the preview to position it.
+            </p>
+            <div class="section-controls">
+              <div class="section-header">
+                <div class="font-picker" data-target="side"></div>
+              </div>
+              <div class="section-sliders">
+                <div class="slider-row">
+                  <label>Size</label>
+                  <input type="range" id="f_side_size" min="8" max="72" step="1">
+                  <span class="val" id="f_side_size_val"></span><span class="val" style="min-width:10px">pt</span>
+                </div>
+                <div class="slider-row">
+                  <label>Weight</label>
+                  <input type="range" id="f_side_weight" min="100" max="900" step="100">
+                  <span class="val" id="f_side_weight_val"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BACKGROUND -->
+        <div class="field">
+          <h3>Background image</h3>
+          <div class="image-row">
+            <div class="image-preview" id="bgPreview">no image</div>
+            <div class="image-controls">
+              <input type="file" id="bgFile" accept="image/*">
+              <div class="seg" id="bgFillSeg">
+                <button type="button" data-mode="center" class="active">Center</button>
+                <button type="button" data-mode="expand">Expand</button>
+                <button type="button" data-mode="mosaic">Mosaic</button>
+              </div>
+              <label class="toggle-row">
+                <input type="checkbox" id="lightText">
+                Light-colored text (for dark images)
+              </label>
+              <button type="button" class="secondary tiny" id="clearBgBtn"
+                style="align-self:flex-start">Clear background</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DRAGGABLE -->
+        <div class="field">
+          <h3>Draggable images</h3>
+          <p style="font-size:11px;color:#777;margin:0 0 6px">
+            Add any number. Drag to move, blue corner to resize, ✕ to delete.
+          </p>
+          <input type="file" id="dragFile" accept="image/*">
+          <div class="selected-sticker-ctrls" id="selectedStickerCtrls">
+            <strong>Selected:</strong>
+            <label>Opacity
+              <input type="range" id="stickerOpacity" min="0.1" max="1" step="0.05" value="1">
+            </label>
+            <label>Rotation
+              <input type="range" id="stickerRotation" min="-180" max="180" step="1" value="0">
+            </label>
+            <button class="tiny danger" id="stickerDelete">Delete</button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="lbl">Copies of this label</span>
+          <input id="f_copies" type="number" value="1" min="1" max="12" style="max-width:100px" />
+        </label>
+
+        <div class="actions">
+          <button id="addBtn">Add to sheet →</button>
+          <button class="secondary" id="fillBtn">Fill sheet</button>
+          <button class="secondary" id="clearFormBtn">Clear form</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-col">
+      <div class="panel">
+        <h2>Live preview</h2>
+        <div class="preview-big-wrap">
+          <div class="preview-stage preview-scale-2" id="previewStage">
+            <div id="livePreview" class="label interactive"></div>
+          </div>
+        </div>
+        <div class="scale-controls">
+          <span>Zoom:</span>
+          <button class="sbtn" data-zoom="1">1× (actual size)</button>
+          <button class="sbtn active" data-zoom="2">2×</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Queue <span id="queueCount" style="color:#888;font-weight:normal;font-size:12px"></span></h2>
+        <div id="queueList" class="queue-list"></div>
+        <div class="actions">
+          <button id="printBtn">🖨️ Print sheet</button>
+          <button class="danger" id="clearQueueBtn">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 style="margin-left:4px">Sheet preview</h2>
+  <div class="sheet-wrap">
+    <div id="sheet" class="sheet"></div>
+  </div>
+</div>
+
+<script>
+const MODELS = {
+  A: { name: 'CASS-LABEL A', cap: 12,
+       description: '3.500 × 1.660". Text above/below the oval cutout. Drag the SIDE block anywhere.' },
+  B: { name: 'Faceless', cap: 12,
+       description: '3.547 × 1.613". Text above/below the hub holes. Drag the SIDE block anywhere.' },
+};
+
+const FONTS = [
+  { label: 'Roboto',            value: '"Roboto", sans-serif' },
+  { label: 'Open Sans',         value: '"Open Sans", sans-serif' },
+  { label: 'Lato',              value: '"Lato", sans-serif' },
+  { label: 'Montserrat',        value: '"Montserrat", sans-serif' },
+  { label: 'Oswald',            value: '"Oswald", sans-serif' },
+  { label: 'Raleway',           value: '"Raleway", sans-serif' },
+  { label: 'Poppins',           value: '"Poppins", sans-serif' },
+  { label: 'Nunito',            value: '"Nunito", sans-serif' },
+  { label: 'Playfair Display',  value: '"Playfair Display", serif' },
+  { label: 'Merriweather',      value: '"Merriweather", serif' },
+  { label: 'Roboto Slab',       value: '"Roboto Slab", serif' },
+  { label: 'Lora',              value: '"Lora", serif' },
+  { label: 'PT Serif',          value: '"PT Serif", serif' },
+  { label: 'Bebas Neue',        value: '"Bebas Neue", sans-serif' },
+  { label: 'Anton',             value: '"Anton", sans-serif' },
+  { label: 'Abril Fatface',     value: '"Abril Fatface", serif' },
+  { label: 'Righteous',         value: '"Righteous", sans-serif' },
+  { label: 'Lobster',           value: '"Lobster", cursive' },
+  { label: 'Pacifico',          value: '"Pacifico", cursive' },
+  { label: 'Dancing Script',    value: '"Dancing Script", cursive' },
+  { label: 'Great Vibes',       value: '"Great Vibes", cursive' },
+  { label: 'Satisfy',           value: '"Satisfy", cursive' },
+  { label: 'Caveat',            value: '"Caveat", cursive' },
+  { label: 'Courgette',         value: '"Courgette", cursive' },
+  { label: 'Permanent Marker',  value: '"Permanent Marker", cursive' },
+  { label: 'Shadows Into Light',value: '"Shadows Into Light", cursive' },
+  { label: 'Indie Flower',      value: '"Indie Flower", cursive' },
+  { label: 'Amatic SC',         value: '"Amatic SC", sans-serif' },
+  { label: 'Special Elite',     value: '"Special Elite", cursive' },
+  { label: 'VT323',             value: '"VT323", monospace' },
+  { label: 'Press Start 2P',    value: '"Press Start 2P", monospace' },
+];
+
+const state = {
+  queue: [],
+  currentModel: 'A',
+  token: localStorage.getItem('discogs_token') || '',
+  styles: {
+    artist: { font: FONTS[0].value, size: 8,  weight: 700, italic: false, uppercase: true  },
+    album:  { font: FONTS[0].value, size: 10, weight: 700, italic: true,  uppercase: false },
+    info:   { font: FONTS[0].value, size: 6,  weight: 400, italic: false, uppercase: false },
+  },
+  side: {
+    letter: '',     // '' | 'A' | 'B'
+    x: 88,          // % of label width (default: right edge area)
+    y: 50,          // % of label height
+    size: 22,       // pt
+    weight: 900,
+    font: FONTS[0].value,
+  },
+  bg: { src: null, mode: 'center', lightText: false },
+  dragItems: [],
+  selectedDragIdx: -1,
+};
+
+const $ = (id) => document.getElementById(id);
+const setStatus = (msg, err = false) => {
+  const el = $('status');
+  el.textContent = msg;
+  el.classList.toggle('error', err);
+};
+
+/* =====================================================================
+   FONT PICKER
+   ===================================================================== */
+function buildFontPicker(pickerEl) {
+  const target = pickerEl.dataset.target;
+  const currentValue = target === 'side' ? state.side.font : state.styles[target].font;
+  const currentLabel = FONTS.find(f => f.value === currentValue)?.label || FONTS[0].label;
+  pickerEl.innerHTML = `
+    <button type="button" class="font-picker-btn"
+      style="font-family:${currentValue}">${currentLabel}</button>
+    <div class="font-picker-menu">
+      ${FONTS.map(f => `
+        <div class="font-picker-item${f.value === currentValue ? ' selected' : ''}"
+          style="font-family:${f.value}" data-value='${f.value.replace(/'/g, "&#39;")}'>
+          ${f.label}
+        </div>`).join('')}
+    </div>
+  `;
+  const btn = pickerEl.querySelector('.font-picker-btn');
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    document.querySelectorAll('.font-picker.open').forEach(p => {
+      if (p !== pickerEl) p.classList.remove('open');
+    });
+    pickerEl.classList.toggle('open');
+  };
+  pickerEl.querySelectorAll('.font-picker-item').forEach(item => {
+    item.onclick = (e) => {
+      e.stopPropagation();
+      const val = item.dataset.value.replace(/&#39;/g, "'");
+      const label = item.textContent.trim();
+      btn.style.fontFamily = val;
+      btn.textContent = label;
+      pickerEl.querySelectorAll('.font-picker-item').forEach(x => x.classList.remove('selected'));
+      item.classList.add('selected');
+      pickerEl.classList.remove('open');
+      if (target === 'side') state.side.font = val;
+      else state.styles[target].font = val;
+      applyStyles();
+    };
+  });
+}
+document.addEventListener('click', () => {
+  document.querySelectorAll('.font-picker.open').forEach(p => p.classList.remove('open'));
+});
+
+/* =====================================================================
+   MODEL
+   ===================================================================== */
+function setModel(m) {
+  state.currentModel = m;
+  document.body.setAttribute('data-model', m);
+  document.querySelectorAll('#modelSeg button').forEach(b => {
+    b.classList.toggle('active', b.dataset.model === m);
+  });
+  $('modelInfo').textContent = MODELS[m].description;
+  $('f_copies').max = MODELS[m].cap;
+  renderQueue();
+  renderSheet();
+  rebuildLivePreview();
+}
+
+/* =====================================================================
+   DISCOGS
+   ===================================================================== */
+async function tryFetch(url) {
+  try {
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    if (res.ok) return await res.json();
+    if (res.status === 404) throw new Error('Release not found');
+    if (res.status === 429) throw new Error('Rate limited. Add a token.');
+    throw new Error(`HTTP ${res.status}`);
+  } catch (directErr) {
+    const proxyUrl = 'https://r.jina.ai/' + url;
+    try {
+      const res = await fetch(proxyUrl, { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error(`Proxy HTTP ${res.status}`);
+      const text = await res.text();
+      const m = text.match(/\{[\s\S]*\}/);
+      if (!m) throw new Error('Proxy returned non-JSON');
+      return JSON.parse(m[0]);
+    } catch (proxyErr) { throw new Error(directErr.message); }
+  }
+}
+function parseDiscogsInput(s) {
+  s = s.trim();
+  const m = s.match(/\/release\/(\d+)/);
+  if (m) return m[1];
+  if (/^\d+$/.test(s)) return s;
+  return null;
+}
+async function fetchDiscogs(id) {
+  const url = `https://api.discogs.com/releases/${id}${state.token ? `?token=${state.token}` : ''}`;
+  setStatus('Fetching…');
+  try {
+    const data = await tryFetch(url);
+    const artist = (data.artists || []).map(a => a.name.replace(/\s*\(\d+\)$/, '')).join(', ');
+    const album = data.title || '';
+    const year = data.year || '';
+    const linfo = (data.labels || [])[0];
+    const labelStr = linfo ? `${linfo.name}${linfo.catno ? ' · ' + linfo.catno : ''}` : '';
+    const genres = (data.genres || []).join(', ');
+    $('f_artist').value = artist;
+    $('f_album').value = album;
+    const infoLines = [];
+    if (year) infoLines.push(year);
+    if (labelStr) infoLines.push(labelStr);
+    if (genres) infoLines.push(genres);
+    $('f_info').value = infoLines.join(' · ');
+    setStatus(`Loaded: ${artist} – ${album}`);
+    applyText(); applyStyles();
+  } catch (e) {
+    const hint = location.protocol === 'file:' ? ' — Tip: serve via "python3 -m http.server"' : '';
+    setStatus(`Fetch failed: ${e.message}${hint}`, true);
+  }
+}
+
+/* =====================================================================
+   FORM
+   ===================================================================== */
+function gatherForm() {
+  return {
+    artist: $('f_artist').value.trim(),
+    album: $('f_album').value.trim(),
+    info: $('f_info').value.trim(),
+    model: state.currentModel,
+    styles: JSON.parse(JSON.stringify(state.styles)),
+    side: JSON.parse(JSON.stringify(state.side)),
+    bg: JSON.parse(JSON.stringify(state.bg)),
+    dragItems: JSON.parse(JSON.stringify(state.dragItems)),
+  };
+}
+function clearForm() {
+  ['f_artist','f_album','f_info'].forEach(id => $(id).value = '');
+  $('f_copies').value = 1;
+  state.side.letter = '';
+  state.bg = { src: null, mode: 'center', lightText: false };
+  state.dragItems = [];
+  state.selectedDragIdx = -1;
+  syncSideUI();
+  $('bgPreview').innerHTML = 'no image';
+  $('bgFile').value = '';
+  $('lightText').checked = false;
+  updateSelectedSticker();
+  setStatus('');
+  rebuildLivePreview();
+}
+
+/* =====================================================================
+   STYLE CONTROL WIRING
+   ===================================================================== */
+function syncStyleUI() {
+  document.querySelectorAll('.section-controls').forEach(bar => {
+    const target = bar.dataset.target;
+    if (!target) return;
+    const s = state.styles[target];
+    if (!s) return;
+    bar.querySelectorAll('button.sbtn').forEach(btn => {
+      const prop = btn.dataset.prop;
+      if (prop && prop in s) btn.classList.toggle('active', !!s[prop]);
+    });
+    const sizeSlider = bar.querySelector('.size-slider');
+    const weightSlider = bar.querySelector('.weight-slider');
+    const sizeVal = bar.querySelector('.size-val');
+    const weightVal = bar.querySelector('.weight-val');
+    if (sizeSlider) { sizeSlider.value = s.size; sizeVal.textContent = s.size; }
+    if (weightSlider) { weightSlider.value = s.weight; weightVal.textContent = s.weight; }
+  });
+  // Side sliders
+  $('f_side_size').value = state.side.size;
+  $('f_side_size_val').textContent = state.side.size;
+  $('f_side_weight').value = state.side.weight;
+  $('f_side_weight_val').textContent = state.side.weight;
+}
+
+document.querySelectorAll('.section-controls').forEach(bar => {
+  const target = bar.dataset.target;
+  if (!target) return;
+  bar.querySelectorAll('button.sbtn').forEach(btn => {
+    btn.onclick = () => {
+      const s = state.styles[target];
+      const prop = btn.dataset.prop;
+      s[prop] = !s[prop];
+      syncStyleUI();
+      applyStyles();
+    };
+  });
+  const sizeSlider = bar.querySelector('.size-slider');
+  const weightSlider = bar.querySelector('.weight-slider');
+  if (sizeSlider) {
+    sizeSlider.oninput = (e) => {
+      state.styles[target].size = parseFloat(e.target.value);
+      bar.querySelector('.size-val').textContent = e.target.value;
+      applyStyles();
+    };
+  }
+  if (weightSlider) {
+    weightSlider.oninput = (e) => {
+      state.styles[target].weight = parseInt(e.target.value);
+      bar.querySelector('.weight-val').textContent = e.target.value;
+      applyStyles();
+    };
+  }
+});
+
+/* =====================================================================
+   SIDE
+   ===================================================================== */
+function syncSideUI() {
+  document.querySelectorAll('.sidebtn').forEach(b => {
+    b.classList.toggle('active', b.dataset.side === state.side.letter);
+  });
+  $('sideExtras').style.display = state.side.letter ? 'block' : 'none';
+}
+document.querySelectorAll('.sidebtn').forEach(b => {
+  b.onclick = () => {
+    state.side.letter = b.dataset.side;
+    syncSideUI();
+    rebuildLivePreview();  // letter presence changes DOM structure
+  };
+});
+$('f_side_size').oninput = (e) => {
+  state.side.size = parseFloat(e.target.value);
+  $('f_side_size_val').textContent = e.target.value;
+  applyStyles();
+};
+$('f_side_weight').oninput = (e) => {
+  state.side.weight = parseInt(e.target.value);
+  $('f_side_weight_val').textContent = e.target.value;
+  applyStyles();
+};
+
+/* =====================================================================
+   BACKGROUND
+   ===================================================================== */
+$('bgFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    state.bg.src = ev.target.result;
+    $('bgPreview').innerHTML = `<img src="${state.bg.src}">`;
+    rebuildLivePreview();
+  };
+  reader.readAsDataURL(file);
+});
+document.querySelectorAll('#bgFillSeg button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#bgFillSeg button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.bg.mode = b.dataset.mode;
+    rebuildLivePreview();
+  };
+});
+$('lightText').addEventListener('change', (e) => {
+  state.bg.lightText = e.target.checked;
+  const lbl = $('livePreview');
+  if (lbl) lbl.classList.toggle('light-text', state.bg.lightText);
+});
+$('clearBgBtn').onclick = () => {
+  state.bg.src = null;
+  state.bg.lightText = false;
+  $('bgFile').value = '';
+  $('lightText').checked = false;
+  $('bgPreview').innerHTML = 'no image';
+  rebuildLivePreview();
+};
+
+/* =====================================================================
+   DRAGGABLE
+   ===================================================================== */
+$('dragFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    state.dragItems.push({
+      src: ev.target.result,
+      x: 10, y: 40, w: 25, h: 25,
+      opacity: 1, rotation: 0,
+    });
+    state.selectedDragIdx = state.dragItems.length - 1;
+    e.target.value = '';
+    updateSelectedSticker();
+    rebuildLivePreview();
+    const img = new Image();
+    img.onload = () => {
+      const it = state.dragItems[state.dragItems.length - 1];
+      if (!it) return;
+      const ratio = img.width / img.height;
+      const lw = state.currentModel === 'A' ? 3.500 : 3.547;
+      const lh = state.currentModel === 'A' ? 1.660 : 1.613;
+      const iw = it.w / 100 * lw;
+      const ih = iw / ratio;
+      it.h = ih / lh * 100;
+      rebuildLivePreview();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+function updateSelectedSticker() {
+  const ctrls = $('selectedStickerCtrls');
+  const it = state.dragItems[state.selectedDragIdx];
+  if (!it) { ctrls.classList.remove('active'); return; }
+  ctrls.classList.add('active');
+  $('stickerOpacity').value = it.opacity;
+  $('stickerRotation').value = it.rotation;
+}
+$('stickerOpacity').oninput = (e) => {
+  const it = state.dragItems[state.selectedDragIdx];
+  if (!it) return;
+  it.opacity = parseFloat(e.target.value);
+  // in-place update
+  const el = document.querySelector(`#livePreview .drag-item[data-idx="${state.selectedDragIdx}"]`);
+  if (el) el.style.opacity = it.opacity;
+};
+$('stickerRotation').oninput = (e) => {
+  const it = state.dragItems[state.selectedDragIdx];
+  if (!it) return;
+  it.rotation = parseFloat(e.target.value);
+  const el = document.querySelector(`#livePreview .drag-item[data-idx="${state.selectedDragIdx}"]`);
+  if (el) el.style.transform = `rotate(${it.rotation}deg)`;
+};
+$('stickerDelete').onclick = () => {
+  if (state.selectedDragIdx < 0) return;
+  state.dragItems.splice(state.selectedDragIdx, 1);
+  state.selectedDragIdx = -1;
+  updateSelectedSticker();
+  rebuildLivePreview();
+};
+
+/* =====================================================================
+   AUTO-FIT
+   ===================================================================== */
+function fitBand(bandEl) {
+  const wrap = bandEl.querySelector('.fit-wrap');
+  if (!wrap) return;
+  wrap.style.transform = 'scale(1)';
+  const bandH = bandEl.clientHeight;
+  const bandW = bandEl.clientWidth;
+  const contentH = wrap.scrollHeight;
+  const contentW = wrap.scrollWidth;
+  if (!bandH || !bandW || !contentH) return;
+  const scale = Math.min(bandH / contentH, bandW / contentW, 1);
+  if (scale < 1) wrap.style.transform = `scale(${scale.toFixed(3)})`;
+}
+function fitAllBands(labelEl) {
+  labelEl.querySelectorAll('.band').forEach(fitBand);
+}
+
+/* =====================================================================
+   LABEL DOM BUILDERS
+   Structure is always the same; text/styles/positions are updated in place.
+   ===================================================================== */
+function buildLabelDOM(lbl, interactive) {
+  const el = document.createElement('div');
+  el.className = 'label';
+  if (interactive) el.classList.add('interactive');
+
+  // Bg layer
+  const bg = document.createElement('div');
+  bg.className = 'bg';
+  el.appendChild(bg);
+
+  // Drag layer
+  const dragLayer = document.createElement('div');
+  dragLayer.className = 'drag-layer';
+  el.appendChild(dragLayer);
+
+  // Top band
+  const bandTop = document.createElement('div');
+  bandTop.className = 'band top';
+  bandTop.innerHTML = `
+    <div class="fit-wrap">
+      <div class="artist"></div>
+      <div class="title"></div>
+    </div>`;
+  el.appendChild(bandTop);
+
+  // Bottom band
+  const bandBot = document.createElement('div');
+  bandBot.className = 'band bottom';
+  bandBot.innerHTML = `
+    <div class="fit-wrap">
+      <div class="info"></div>
+    </div>`;
+  el.appendChild(bandBot);
+
+  // Side letter (always present in DOM; hidden when not in use)
+  const sideEl = document.createElement('div');
+  sideEl.className = 'side-letter';
+  sideEl.innerHTML = `<span class="word">SIDE</span><span class="big"></span>`;
+  sideEl.style.display = 'none';
+  el.appendChild(sideEl);
+
+  // Cutouts
+  const cutouts = document.createElement('div');
+  cutouts.className = 'cutouts';
+  if (lbl.model === 'A') {
+    cutouts.innerHTML = `<div class="cutout-oval"></div>`;
+  } else {
+    cutouts.innerHTML = `
+      <div class="cutout-hub h1"></div>
+      <div class="cutout-hub h2"></div>`;
+  }
+  el.appendChild(cutouts);
+
+  // Populate everything at least once
+  updateLabelAll(el, lbl, interactive);
+  return el;
+}
+
+function updateLabelAll(el, lbl, interactive) {
+  updateLabelText(el, lbl);
+  updateLabelStyles(el, lbl);
+  updateLabelBg(el, lbl);
+  updateLabelDragItems(el, lbl, interactive);
+  updateLabelSide(el, lbl, interactive);
+  updateLabelGuides(el);
+}
+
+function updateLabelText(el, lbl) {
+  el.querySelector('.artist').textContent = lbl.artist || '\u00A0';
+  el.querySelector('.title').textContent = lbl.album || '\u00A0';
+  el.querySelector('.info').textContent = lbl.info || '';
+  const sideEl = el.querySelector('.side-letter');
+  sideEl.querySelector('.big').textContent = lbl.side.letter || '';
+}
+
+function updateLabelStyles(el, lbl) {
+  const s = lbl.styles;
+  const setStyle = (node, conf) => {
+    node.style.fontFamily = conf.font;
+    node.style.fontSize = conf.size + 'pt';
+    node.style.fontWeight = conf.weight;
+    node.style.fontStyle = conf.italic ? 'italic' : 'normal';
+    node.style.textTransform = conf.uppercase ? 'uppercase' : 'none';
+  };
+  setStyle(el.querySelector('.artist'), s.artist);
+  setStyle(el.querySelector('.title'), s.album);
+  setStyle(el.querySelector('.info'), s.info);
+
+  // Side letter styling
+  const sideEl = el.querySelector('.side-letter');
+  if (lbl.side.letter) {
+    sideEl.style.display = 'flex';
+    sideEl.style.left = lbl.side.x + '%';
+    sideEl.style.top = lbl.side.y + '%';
+    sideEl.style.fontFamily = lbl.side.font;
+    sideEl.style.fontSize = lbl.side.size + 'pt';
+    sideEl.querySelector('.big').style.fontWeight = lbl.side.weight;
+  } else {
+    sideEl.style.display = 'none';
+  }
+
+  // Auto-fit bands (after a tick so layout is measured)
+  requestAnimationFrame(() => fitAllBands(el));
+}
+
+function updateLabelBg(el, lbl) {
+  const bg = el.querySelector('.bg');
+  bg.className = 'bg';  // reset
+  el.classList.remove('has-bg', 'light-text');
+  if (lbl.bg && lbl.bg.src) {
+    bg.classList.add(lbl.bg.mode);
+    bg.style.backgroundImage = `url('${lbl.bg.src}')`;
+    bg.style.backgroundSize = lbl.bg.mode === 'mosaic' ? 'auto' : '';
+    el.classList.add('has-bg');
+    if (lbl.bg.lightText) el.classList.add('light-text');
+  } else {
+    bg.style.backgroundImage = '';
+  }
+}
+
+function updateLabelDragItems(el, lbl, interactive) {
+  const layer = el.querySelector('.drag-layer');
+  layer.innerHTML = '';
+  (lbl.dragItems || []).forEach((it, i) => {
+    const div = document.createElement('div');
+    div.className = 'drag-item';
+    div.dataset.idx = i;
+    if (interactive && i === state.selectedDragIdx) div.classList.add('selected');
+    div.style.left = it.x + '%';
+    div.style.top = it.y + '%';
+    div.style.width = it.w + '%';
+    div.style.height = it.h + '%';
+    div.style.opacity = it.opacity;
+    div.style.transform = `rotate(${it.rotation || 0}deg)`;
+    div.innerHTML = `<img src="${it.src}">`;
+    if (interactive) {
+      const h = document.createElement('div'); h.className = 'handle'; div.appendChild(h);
+      const d = document.createElement('div'); d.className = 'del'; d.textContent = '×'; div.appendChild(d);
+    }
+    layer.appendChild(div);
+  });
+  if (interactive) attachDragHandlers(el);
+}
+
+function updateLabelSide(el, lbl, interactive) {
+  // side letter visibility/positions handled in updateLabelStyles
+  if (interactive && lbl.side.letter) {
+    attachSideDragHandler(el);
+  }
+}
+
+function updateLabelGuides(el) {
+  el.classList.toggle('no-guides', !$('showGuides').checked);
+}
+
+/* =====================================================================
+   SURGICAL UPDATE FUNCTIONS
+   These are called by UI controls — they only touch what changed.
+   ===================================================================== */
+function applyText() {
+  const el = $('livePreview');
+  if (!el) return;
+  const lbl = gatherForm();
+  updateLabelText(el, lbl);
+  requestAnimationFrame(() => fitAllBands(el));
+}
+function applyStyles() {
+  const el = $('livePreview');
+  if (!el) return;
+  const lbl = gatherForm();
+  updateLabelStyles(el, lbl);
+}
+function rebuildLivePreview() {
+  const old = $('livePreview');
+  const newEl = buildLabelDOM(gatherForm(), true);
+  newEl.id = 'livePreview';
+  old.replaceWith(newEl);
+}
+
+/* =====================================================================
+   DRAG HANDLERS
+   ===================================================================== */
+function attachDragHandlers(labelEl) {
+  labelEl.querySelectorAll('.drag-item').forEach(itEl => {
+    const idx = parseInt(itEl.dataset.idx);
+    itEl.addEventListener('mousedown', (e) => {
+      if (e.target.classList.contains('handle') || e.target.classList.contains('del')) return;
+      e.preventDefault();
+      selectDragItem(idx);
+      startDragItem(e, idx);
+    });
+    const del = itEl.querySelector('.del');
+    if (del) del.onclick = (e) => {
+      e.stopPropagation();
+      state.dragItems.splice(idx, 1);
+      state.selectedDragIdx = -1;
+      updateSelectedSticker();
+      rebuildLivePreview();
+    };
+    const handle = itEl.querySelector('.handle');
+    if (handle) handle.addEventListener('mousedown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      selectDragItem(idx);
+      startResizeItem(e, idx);
+    });
+  });
+}
+
+function selectDragItem(idx) {
+  state.selectedDragIdx = idx;
+  updateSelectedSticker();
+  // toggle 'selected' class without full rebuild
+  document.querySelectorAll('#livePreview .drag-item').forEach(el => {
+    el.classList.toggle('selected', parseInt(el.dataset.idx) === idx);
+  });
+}
+
+function startDragItem(e, idx) {
+  const labelEl = $('livePreview');
+  const rect = labelEl.getBoundingClientRect();
+  const it = state.dragItems[idx];
+  const startX = e.clientX, startY = e.clientY;
+  const startPX = it.x, startPY = it.y;
+  const itemEl = labelEl.querySelector(`.drag-item[data-idx="${idx}"]`);
+  function onMove(ev) {
+    const dx = (ev.clientX - startX) / rect.width * 100;
+    const dy = (ev.clientY - startY) / rect.height * 100;
+    it.x = Math.max(-20, Math.min(100, startPX + dx));
+    it.y = Math.max(-20, Math.min(100, startPY + dy));
+    if (itemEl) {
+      itemEl.style.left = it.x + '%';
+      itemEl.style.top = it.y + '%';
+    }
+  }
+  function onUp() {
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onUp);
+  }
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+}
+function startResizeItem(e, idx) {
+  const labelEl = $('livePreview');
+  const rect = labelEl.getBoundingClientRect();
+  const it = state.dragItems[idx];
+  const startX = e.clientX;
+  const startW = it.w, startH = it.h;
+  const aspect = startW / startH;
+  const itemEl = labelEl.querySelector(`.drag-item[data-idx="${idx}"]`);
+  function onMove(ev) {
+    const dw = (ev.clientX - startX) / rect.width * 100;
+    let newW = Math.max(3, Math.min(100, startW + dw));
+    let newH = newW / aspect;
+    it.w = newW; it.h = newH;
+    if (itemEl) {
+      itemEl.style.width = it.w + '%';
+      itemEl.style.height = it.h + '%';
+    }
+  }
+  function onUp() {
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onUp);
+  }
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+}
+
+function attachSideDragHandler(labelEl) {
+  const sideEl = labelEl.querySelector('.side-letter');
+  if (!sideEl || sideEl._dragAttached) return;
+  sideEl._dragAttached = true;
+  sideEl.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    sideEl.classList.add('selected');
+    const rect = labelEl.getBoundingClientRect();
+    const startX = e.clientX, startY = e.clientY;
+    const startPX = state.side.x, startPY = state.side.y;
+    function onMove(ev) {
+      const dx = (ev.clientX - startX) / rect.width * 100;
+      const dy = (ev.clientY - startY) / rect.height * 100;
+      state.side.x = Math.max(0, Math.min(100, startPX + dx));
+      state.side.y = Math.max(0, Math.min(100, startPY + dy));
+      sideEl.style.left = state.side.x + '%';
+      sideEl.style.top = state.side.y + '%';
+    }
+    function onUp() {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      setTimeout(() => sideEl.classList.remove('selected'), 500);
+    }
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  });
+}
+
+/* =====================================================================
+   SHEET
+   ===================================================================== */
+function renderSheet() {
+  const sheet = $('sheet');
+  sheet.innerHTML = '';
+  const cap = MODELS[state.currentModel].cap;
+  const labels = state.queue.filter(l => l.model === state.currentModel).slice(0, cap);
+  const addedEls = [];
+  labels.forEach(lbl => {
+    const e = buildLabelDOM(lbl, false);
+    sheet.appendChild(e);
+    addedEls.push(e);
+  });
+  const empty = cap - labels.length;
+  for (let i = 0; i < empty; i++) {
+    const e = document.createElement('div');
+    e.className = 'label';
+    e.style.background = 'transparent';
+    e.style.outline = '0.25mm dashed #ccc';
+    sheet.appendChild(e);
+  }
+  requestAnimationFrame(() => addedEls.forEach(fitAllBands));
+}
+
+/* =====================================================================
+   QUEUE
+   ===================================================================== */
+function addToQueue(label, copies = 1) {
+  for (let i = 0; i < copies; i++) state.queue.push(JSON.parse(JSON.stringify(label)));
+  renderQueue(); renderSheet();
+}
+function removeFromQueue(idx) {
+  state.queue.splice(idx, 1);
+  renderQueue(); renderSheet();
+}
+function renderQueue() {
+  const list = $('queueList');
+  const cap = MODELS[state.currentModel].cap;
+  const inModel = state.queue.filter(l => l.model === state.currentModel).length;
+  $('queueCount').textContent = `(${inModel}/${cap} on this sheet · ${state.queue.length} total)`;
+  list.innerHTML = '';
+  state.queue.forEach((lbl, i) => {
+    const modelBadge = lbl.model === state.currentModel ? ''
+      : `<span class="tag" style="background:#fdd;color:#b33">Model ${lbl.model}</span>`;
+    const sideBadge = (lbl.side && lbl.side.letter) ? `<span class="tag">Side ${lbl.side.letter}</span>` : '';
+    const bgBadge = (lbl.bg && lbl.bg.src) ? `<span class="tag">🖼 bg</span>` : '';
+    const drBadge = (lbl.dragItems && lbl.dragItems.length) ? `<span class="tag">🖼×${lbl.dragItems.length}</span>` : '';
+    const el = document.createElement('div');
+    el.className = 'queue-item';
+    el.innerHTML = `
+      <div class="info">
+        <strong>${(lbl.artist||'(untitled)').replace(/</g,'&lt;')}</strong>
+        <em>${(lbl.album||'').replace(/</g,'&lt;')}</em>
+        ${sideBadge} ${bgBadge} ${drBadge} ${modelBadge}
+      </div>
+      <button class="danger tiny" title="Remove">✕</button>
+    `;
+    el.querySelector('button').onclick = () => removeFromQueue(i);
+    list.appendChild(el);
+  });
+}
+
+/* =====================================================================
+   WIRE UP
+   ===================================================================== */
+document.querySelectorAll('#modelSeg button').forEach(b => {
+  b.onclick = () => setModel(b.dataset.model);
+});
+
+$('showGuides').addEventListener('change', () => {
+  const el = $('livePreview');
+  if (el) el.classList.toggle('no-guides', !$('showGuides').checked);
+  renderSheet();
+});
+
+$('fetchBtn').onclick = () => {
+  const id = parseDiscogsInput($('discogsInput').value);
+  if (!id) { setStatus('Enter a valid Discogs release URL or ID', true); return; }
+  fetchDiscogs(id);
+};
+$('discogsInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('fetchBtn').click(); });
+
+$('saveTokenBtn').onclick = () => {
+  state.token = $('tokenInput').value.trim();
+  localStorage.setItem('discogs_token', state.token);
+  setStatus(state.token ? 'Token saved' : 'Token cleared');
+};
+$('tokenInput').value = state.token;
+
+$('addBtn').onclick = () => {
+  const lbl = gatherForm();
+  const copies = Math.max(1, parseInt($('f_copies').value) || 1);
+  addToQueue(lbl, copies);
+};
+$('fillBtn').onclick = () => {
+  const sameModel = state.queue.filter(l => l.model === state.currentModel);
+  const tpl = sameModel.length ? sameModel[sameModel.length - 1] : gatherForm();
+  const cap = MODELS[state.currentModel].cap;
+  while (state.queue.filter(l => l.model === state.currentModel).length < cap) {
+    state.queue.push(JSON.parse(JSON.stringify(tpl)));
+  }
+  renderQueue(); renderSheet();
+};
+$('clearFormBtn').onclick = clearForm;
+$('clearQueueBtn').onclick = () => {
+  if (confirm('Clear the queue?')) { state.queue = []; renderQueue(); renderSheet(); }
+};
+$('printBtn').onclick = () => window.print();
+
+['f_artist','f_album','f_info'].forEach(id => {
+  $(id).addEventListener('input', applyText);
+});
+
+document.querySelectorAll('.scale-controls button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.scale-controls button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    const stage = $('previewStage');
+    stage.classList.remove('preview-scale-1', 'preview-scale-2');
+    stage.classList.add(b.dataset.zoom === '1' ? 'preview-scale-1' : 'preview-scale-2');
+  };
+});
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+document.querySelectorAll('.font-picker').forEach(buildFontPicker);
+syncStyleUI();
+syncSideUI();
+setModel('A');
+rebuildLivePreview();
+</script>
+</body>
+</html>
